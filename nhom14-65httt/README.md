@@ -1,106 +1,155 @@
-# Vị Việt
+# Vị Việt: BI và phân tích dữ liệu cho nền tảng đặt món Việt
 
-Website đặt món trực tuyến tích hợp trí tuệ nhân tạo gợi ý ẩm thực Việt Nam.
+Dự án xây dựng lớp phân tích dữ liệu cho một website đặt món Việt có gợi ý món bằng AI: từ dữ liệu giao dịch (OLTP) sang mô hình hình sao, có ETL kiểm tra đối soát và chất lượng dữ liệu, bộ KPI bằng SQL và dashboard Power BI.
 
-**Nhóm:** 14, lớp 65HTTT. **Học phần:** Hệ thống kinh doanh thông minh. **Nhánh làm việc:** `nhom14-65httt`.
+> Dự án được phát triển tiếp từ bài tập nhóm học phần *Hệ thống kinh doanh thông minh* (nhóm 14, lớp 65HTTT). Repository này là bản cá nhân: Phạm Hồng Thái đảm nhiệm hoàn thiện, tối ưu và mở rộng theo hướng BI và dữ liệu.
 
-## Trạng thái hiện tại
+## Luồng dữ liệu
 
-Bổ sung ảnh món theo yêu cầu: giữ 8 ảnh minh họa AI, bỏ ảnh thử lấy từ web. Chủ quán có thể chọn file JPEG/PNG/WebP từ máy, xem trước và tải lên Cloudinary trong biểu mẫu thêm/sửa món; vẫn hỗ trợ URL HTTPS. Cần migration `002` và ba biến Cloudinary phía backend; xem [hướng dẫn cấu hình](docs/HUONG_DAN_CAI_DAT.md#cấu-hình-ảnh-món-với-cloudinary) và [hướng dẫn frontend](src/frontend/README.md#ảnh-món-tại-quán).
+```text
+Website (FastAPI + React)          PostgreSQL 16                     Phân tích
+───────────────────────────        ──────────────────────────        ──────────────────────
+Đơn hàng, đánh giá,         ──►    15 bảng OLTP              ──►     ETL kiểm tra (Python + SQL)
+gợi ý AI, sự kiện click            (migration 001–002)                ├─ đối soát nguồn ↔ fact
+                                          │                            ├─ 13 quy tắc chất lượng
+                                          ▼                            └─ 8 KPI
+                                   Star schema dạng view      ──►     Power BI (4 trang)
+                                   4 fact + 4 dim (003–004)           Trang admin /admin/data-quality
+```
 
-Đang triển khai theo từng phần của [thiết kế cấu trúc](docs/THIET_KE_CAU_TRUC.md) để nhóm commit riêng từng nội dung. Đã có nền tảng FastAPI, React/Vite/TypeScript, cấu hình môi trường, Docker, models F.5, migration `001`, ERD/từ điển dữ liệu, auth backend/frontend và API hồ sơ/duyệt quán, thực đơn/món chuẩn/nguyên liệu, tìm kiếm F.10.1–F.10.3. API đơn COD đã được bổ sung ở F.10.5; frontend đã có khẩu vị, tìm kiếm, giao dịch customer và hồ sơ/thực đơn vendor F.12.1–F.12.9. AI, ETL, dashboard, xử lý đơn vendor và giao diện admin triển khai sau. Xem [tiến độ](docs/TIEN_DO_TRIEN_KHAI.md).
+## Mô hình hình sao
 
-Thông tin thành viên được ghi tại [danhsachnhom.md](danhsachnhom.md). Cần hoàn thiện các trường đang đánh dấu trước khi xác nhận hồ sơ nộp đầy đủ.
+Lớp BI là các **SQL view** trên PostgreSQL, luôn đồng bộ với dữ liệu giao dịch, không cần job nạp.
 
-Phần đơn hàng đã có API COD, snapshot giá, chống gửi lặp và chuyển trạng thái/lịch sử cùng transaction (F.10.4–F.10.5). Customer có thể gửi đánh giá món trong đơn completed qua API F.10.6; giao diện đơn customer đã có ở F.12.6, ReviewForm đã nối ở F.12.7 cho đơn completed. Xem [README backend](src/backend/README.md#api-đơn-cod-và-idempotency).
-
-Customer có thể lưu năm câu trả lời khẩu vị qua API F.10.7 và màn hình `/onboarding/taste` ở F.12.1; mở từ tài khoản, bỏ qua không tạo hồ sơ. API `/api/v1/recommendations/` ghi request và danh sách món đề xuất; API F.10.8 tiếp nhận batch sự kiện và chỉ ghi nhận hiển thị thực tế khi có `impression`. Giao diện gợi ý/tracking chưa tích hợp.
-
-Frontend F.11.1 đã có types và tám hàm gọi API đọc quán, món, danh mục, tìm kiếm. F.12.2 có `/search`; F.12.3 có trang quán/thực đơn `/restaurants/:id` và chi tiết món `/menu-items/:id`. F.12.4 có giỏ một quán `/cart`; F.12.5 có `/checkout` customer tạo đơn COD, xác nhận giá/địa chỉ/tọa độ và retry cùng key khi mất phản hồi. F.12.6 thêm lịch sử/chi tiết và hủy đơn customer tại /orders, /orders/:id. F.12.7 bổ sung đánh giá món đã mua trong đơn completed; bản đồ/geocoding chưa tích hợp. Xem [README frontend](src/frontend/README.md#checkout-cod--f125).
-
-F.11.2 bổ sung types và bảy hàm gọi API khách hàng: khẩu vị, đơn COD và đánh giá món đã mua. Dùng phiên đăng nhập hiện có, giữ key khi gửi lại đơn; các màn hình nghiệp vụ sẽ tích hợp ở F.12.
-
-F.11.3 bổ sung types quản lý và 15 hàm API chủ quán cho hồ sơ, thực đơn và xử lý đơn. Xem [API vendor frontend](src/frontend/README.md#api-chủ-quán-đã-chuẩn-bị--f113); hồ sơ vendor có ở /vendor/profile (F.12.8), thực đơn ở /vendor/menu với tạo/sửa món, chọn nguyên liệu thực tế và ngừng bán (F.12.9). Xử lý đơn vendor chưa có UI.
-
-F.11.4 bổ sung 11 hàm API quản trị để duyệt/tạm ngừng quán và quản lý món chuẩn/nguyên liệu, kèm types và kiểm thử. Xem [API admin frontend](src/frontend/README.md#api-quản-trị-đã-chuẩn-bị--f114); giao diện quản trị sẽ tích hợp ở bước 12.
-
-## Dữ liệu demo
-
-Để xem dữ liệu local: sau migration, chạy `python -m scripts.seed` trong `src/backend/`. Bộ hiện tại có 14 quán/14 tài khoản chủ quán và 116 món bán, dùng tên/địa chỉ theo khảo sát, các tài khoản/tọa độ/giờ/biến thể là mô phỏng. Bộ `[Demo]` cũ đã được xóa theo yêu cầu. Chạy lại giữ nguyên dữ liệu đã sửa; tìm tại **21.0100, 105.8255**, bán kính **5 km**. Xem [hướng dẫn dữ liệu local](src/database/seed/README.md#4-cách-nạp-dữ-liệu-vào-cơ-sở-dữ-liệu). Đây chưa phải quán đối tác hoặc dữ liệu đánh giá AI/BI.
-
-## Vấn đề và mục tiêu
-
-Hỗ trợ khách lựa chọn món Việt phù hợp khẩu vị và điều kiện phục vụ, thực hiện đặt món trong cùng website; kết nối dữ liệu tương tác với đơn hàng để chủ quán hiểu nhu cầu và chất lượng phục vụ. Các giả thuyết về khó khăn lựa chọn sẽ được kiểm chứng bằng khảo sát.
-
-Hệ thống dự kiến phục vụ ba vai trò:
-
-| Vai trò | Chức năng chính dự kiến |
-| :--- | :--- |
-| Khách hàng | Khai báo khẩu vị, chọn vị trí, tìm món và quán, nhận gợi ý có lý do, đặt món, theo dõi đơn và phản hồi |
-| Chủ quán | Quản lý hồ sơ, giờ mở cửa, thực đơn, nguyên liệu, phạm vi phục vụ, trạng thái món và đơn hàng |
-| Quản trị viên | Duyệt quán, quản lý danh mục, tài khoản, chất lượng dữ liệu và dashboard toàn hệ thống |
-
-## Phạm vi bản mẫu
-
-- Thử nghiệm tại một khu vực quanh trường ở Hà Nội; bán kính tìm kiếm mặc định 5 km, đồng thời phải thỏa phạm vi phục vụ của quán.
-- Mỗi đơn thuộc một quán; quán tự giao, khách thanh toán khi nhận món.
-- Chỉ quán tham gia hệ thống được nhận đơn qua website. Bản đồ hỗ trợ vị trí và chỉ đường; dữ liệu địa điểm không thay thế thực đơn.
-- Gợi ý theo nội dung kết hợp khẩu vị, vị trí, khả dụng và phản hồi đã có; có phương án đối chứng để đánh giá.
-- BI tập trung hành vi chọn món, phễu hiển thị–nhấp–đặt và trạng thái đơn.
-- Công thức tự nấu, chatbot, lọc cộng tác, thanh toán trực tuyến và điều phối tài xế là hướng mở rộng.
-
-## Dữ liệu và công nghệ dự kiến
-
-ViFoodRec là nguồn chính cho đặc trưng món ăn. Dữ liệu quán, thực đơn kinh doanh, tình trạng món và giao dịch được quản lý riêng. Dataset PTIT chỉ xem xét bổ sung khi cần. Chi tiết nguồn và kế hoạch làm sạch tại [NGUON_DU_LIEU.md](docs/NGUON_DU_LIEU.md).
-
-| Thành phần | Công nghệ dự kiến | Tình trạng |
+| View | Một dòng là | Số đo / cờ chính |
 | :--- | :--- | :--- |
-| Giao diện web | React/Vite/TypeScript | Có đăng ký/đăng nhập, quản lý phiên, refresh, thông tin tài khoản và guard vai trò; chưa có trang giao dịch |
-| API nghiệp vụ và dịch vụ gợi ý | FastAPI/Python | Có auth, hồ sơ/duyệt quán, thực đơn vendor, catalog admin, tìm món/quán theo chữ và khoảng cách, đơn COD, khẩu vị, tracking và API gợi ý; ETL/KPI chưa có |
-| Cơ sở dữ liệu | PostgreSQL | Có migration 001 tạo 15 bảng OLTP; đã thử SQLite và sinh SQL PostgreSQL, chưa chạy PostgreSQL thực tế |
-| Xử lý đặc trưng và gợi ý | scikit-learn | Chưa triển khai |
-| Báo cáo phân tích | Power BI | Chưa triển khai |
+| `fact_order_item` | một món trong một đơn | `quantity`, `line_total`, `is_completed`, `is_rec_attributed` |
+| `fact_rec_impression` | một món trong một lần gợi ý | `rank`, `was_clicked`, `was_added_to_cart`, `algorithm_version` |
+| `fact_session` | một phiên của người dùng | `has_rec_click`, `has_valid_order`, `has_attributed_order` |
+| `fact_review` | một đánh giá | `rating` |
+| `dim_date`, `dim_user`, `dim_restaurant`, `dim_dish` | chiều ngày, người dùng, quán, món | `dim_user` không chứa email, họ tên, tọa độ |
 
-Yêu cầu Python >=3.11; Node.js 20.19+, 22.12+ hoặc 24+ theo `engines` frontend. Frontend có `package-lock.json`; phụ thuộc backend nằm trong `src/backend/requirements*.txt`.
+Ngày được cắt theo giờ Việt Nam (UTC+7). Một đơn được tính **nhờ gợi ý** khi có click vào cùng món, cùng phiên, trong 30 phút trước khi đặt và đơn không bị hủy/từ chối. Quy tắc này được viết cả bằng SQL lẫn Python và được so khớp từng dòng.
 
-## Các tài liệu và thư mục
+Chi tiết: [src/database/bi/README.md](src/database/bi/README.md).
 
-| Đường dẫn | Mục đích |
+## KPI
+
+| KPI | Ý nghĩa |
 | :--- | :--- |
-| [danhsachnhom.md](danhsachnhom.md) | Thông tin thành viên, phân công dự kiến, môi trường và hướng dẫn lấy tài liệu |
-| [docs/De_cuong_Vi_Viet.docx](docs/De_cuong_Vi_Viet.docx) | Đề cương project |
-| [docs/NGUON_DU_LIEU.md](docs/NGUON_DU_LIEU.md) | Nguồn dữ liệu và quy tắc chuẩn bị |
-| [docs/KE_HOACH_THUC_HIEN.md](docs/KE_HOACH_THUC_HIEN.md) | Lộ trình và tiêu chí đánh giá |
-| [docs/CHECKLIST_NOP_BAI.md](docs/CHECKLIST_NOP_BAI.md) | Các mục cần kiểm tra trước nộp |
-| [docs/ERD.md](docs/ERD.md) | Sơ đồ 15 bảng OLTP, quan hệ và quy tắc xóa |
-| [docs/TU_DIEN_DU_LIEU.md](docs/TU_DIEN_DU_LIEU.md) | Từng cột, kiểu, mặc định, ràng buộc và giới hạn kiểm tra |
-| [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | Hợp đồng API auth và nghiệp vụ, gồm tracking; JWT, mã lỗi và giới hạn refresh |
-| [src/backend/README.md](src/backend/README.md) | Phạm vi backend dự kiến |
-| [src/frontend/README.md](src/frontend/README.md) | Phạm vi frontend dự kiến |
-| [src/database/README.md](src/database/README.md) | Phạm vi dữ liệu giao dịch và BI dự kiến |
+| `rec_ctr` | Tỷ lệ món gợi ý được click trên số lượt hiển thị |
+| `rec_add_to_cart_rate` | Tỷ lệ món gợi ý được thêm vào giỏ |
+| `rec_session_conversion` | Tỷ lệ phiên có gợi ý dẫn tới đơn được quy thuộc |
+| `attributed_revenue_share` | Tỷ trọng doanh thu đến từ gợi ý |
+| `completion_rate` | Tỷ lệ đơn hoàn tất |
+| `completed_revenue` | Doanh thu đơn hoàn tất (VND) |
+| `average_order_value` | Giá trị đơn trung bình |
+| `average_rating` | Điểm đánh giá trung bình (1–5) |
 
-## Lấy tài liệu và chạy dự án
+Truy vấn nằm trong [kpi_queries.sql](src/database/bi/kpi_queries.sql). Mỗi measure DAX trong Power BI ghi rõ KPI SQL tương ứng để đối chiếu số liệu.
 
-Tại thư mục repository đã clone, sau khi xử lý các thay đổi đang làm dở:
+## ETL và chất lượng dữ liệu
+
+`make etl` ([src/backend/app/etl/](src/backend/app/etl/)) chạy ba bước và trả mã thoát 1 nếu có lỗi:
+
+1. **Đối soát** ([reconciliation.sql](src/database/bi/reconciliation.sql)): so số dòng, doanh thu, số đơn, số phiên giữa bảng nguồn và fact.
+2. **Kiểm tra chất lượng** ([data_quality_checks.sql](src/database/bi/data_quality_checks.sql)): 13 quy tắc, mức `error` làm ETL thất bại, mức `warning` chỉ cảnh báo.
+3. **Tính KPI**: mặc định loại dữ liệu mô phỏng; `make etl-all` để tính cả dữ liệu mô phỏng.
+
+Thêm một quy tắc mới chỉ cần thêm một khối SQL, không phải sửa Python.
+
+## Dashboard Power BI
+
+File [Vi_Viet_Dashboard.pbix](src/database/powerbi/Vi_Viet_Dashboard.pbix) kết nối PostgreSQL bằng tài khoản chỉ đọc, gồm 4 trang:
+
+1. Tổng quan kinh doanh
+2. Hiệu quả gợi ý (AI)
+3. Món và vùng miền
+4. Chất lượng dữ liệu
+
+Hướng dẫn dựng và các measure: [powerbi/README.md](src/database/powerbi/README.md), [dashboard_guide.md](src/database/powerbi/dashboard_guide.md), [dax_measures.md](src/database/powerbi/dax_measures.md).
+
+## Nguồn dữ liệu
+
+- **Giao dịch và hành vi**: sinh ra từ website (đơn, đánh giá, gợi ý, sự kiện hiển thị/click).
+- **Dữ liệu mẫu BI** (`make seed-bi`): 30 khách, 300 phiên, 100 đơn, kèm gợi ý và đánh giá; mọi bản ghi có `is_simulated = TRUE`.
+- **Quán và thực đơn** ([seed/](src/database/seed/)): tên, địa chỉ quán lấy theo khảo sát quanh trường; tài khoản, tọa độ, giờ mở cửa là mô phỏng.
+- **Đặc trưng món ăn**: bộ dữ liệu ViFoodRec ([vifoodrec/](src/database/vifoodrec/)).
+
+Toàn bộ số liệu hiện có là dữ liệu mô phỏng, không phải số liệu kinh doanh thật.
+
+## Chạy dự án
+
+Yêu cầu: Docker, Python 3.11+, Node.js 20.19+ (hoặc 22.12+, 24+), Power BI Desktop để mở dashboard.
 
 ```bash
-git checkout nhom14-65httt
-git pull --ff-only origin nhom14-65httt
+git clone https://github.com/OneTwoTea/HeThongQuanAnViViet.git
+cd HeThongQuanAnViViet/nhom14-65httt
+cp .env.example .env        # đặt POSTGRES_PASSWORD và SECRET_KEY
+make dev                    # PostgreSQL + backend + frontend
 ```
 
-Xem [hướng dẫn cài đặt](docs/HUONG_DAN_CAI_DAT.md) để chạy local hoặc Docker. Frontend dùng cổng 5173, backend dùng cổng 8000. PostgreSQL/Docker và các chức năng ở phần sau chưa được nghiệm thu.
-
-## Cập nhật và nộp bài
-
-Chỉ thêm hoặc sửa tệp bên trong `nhom14-65httt/`, làm việc trên nhánh cùng tên. Kiểm tra thay đổi trước khi commit:
+Ở một terminal khác:
 
 ```bash
-git status
-git add nhom14-65httt/
-git diff --cached --stat
-git commit -m "docs(nhom14-65httt): cap nhat tai lieu Vi Viet"
-git push origin nhom14-65httt
+make migrate                # tạo bảng OLTP và các view BI (001–004)
+make seed-bi                # sinh dữ liệu mẫu cho BI
+make etl-all                # đối soát, kiểm tra chất lượng, in KPI
 ```
 
-Khi nộp PR, đích là `oanhcuongdo/project-htkdtm:main`, nguồn là `DucEvil/project-htkdtm:nhom14-65httt`. Nhóm không tự gộp vào nhánh chung; giảng viên kiểm duyệt theo quy định repository. Không đưa `.env`, khóa API, gói phụ thuộc hoặc tệp nén lớn lên Git.
+Sau đó tạo tài khoản `powerbi_reader` theo [powerbi/README.md](src/database/powerbi/README.md) và mở file `.pbix`.
 
+- Website: <http://localhost:5173> · Trang chất lượng dữ liệu: `/admin/data-quality`
+- API: <http://localhost:8000>, Swagger tại `/docs`
+
+Gõ `make help` để xem toàn bộ lệnh. Biến Cloudinary trong `.env` chỉ cần khi muốn tải ảnh món lên.
+
+## Phần ứng dụng
+
+Website đóng vai trò nguồn phát sinh dữ liệu:
+
+- **Khách hàng**: khai báo khẩu vị, tìm món theo khoảng cách, nhận gợi ý kèm lý do, đặt đơn COD, đánh giá món.
+- **Chủ quán**: quản lý thực đơn, xử lý đơn, xem thống kê đơn, doanh thu, đánh giá.
+- **Quản trị viên**: duyệt quán, quản lý danh mục, người dùng, dashboard và chất lượng dữ liệu.
+- **Gợi ý AI** ([app/ai/](src/backend/app/ai/)): lọc ứng viên, chấm điểm theo nội dung bằng scikit-learn, đa dạng hóa, giải thích; cold-start theo độ phổ biến. `make benchmark` đo Precision@5 và độ trễ.
+
+| Thành phần | Công nghệ |
+| :--- | :--- |
+| BI | PostgreSQL view, SQL, Power BI, DAX |
+| Backend / ETL | Python, FastAPI, SQLAlchemy 2, Alembic |
+| AI | scikit-learn, NumPy |
+| Frontend | React 18, Vite, TypeScript, Tailwind CSS |
+| Hạ tầng | Docker Compose, Makefile |
+
+## Cấu trúc thư mục
+
+```text
+.
+├── src/
+│   ├── database/
+│   │   ├── bi/              # SQL: KPI, đối soát, chất lượng dữ liệu
+│   │   ├── powerbi/         # Dashboard .pbix, DAX, hướng dẫn
+│   │   ├── seed/            # Dữ liệu quán, món, nguyên liệu
+│   │   └── vifoodrec/       # Ánh xạ bộ dữ liệu ViFoodRec
+│   ├── backend/
+│   │   ├── app/etl/         # ETL: đối soát, kiểm tra, KPI, quy thuộc
+│   │   ├── alembic/         # Migration, gồm view star schema (003–004)
+│   │   └── scripts/         # Seed, sinh dữ liệu mẫu BI, benchmark
+│   └── frontend/            # Giao diện web
+├── docker-compose.yml
+└── Makefile
+```
+
+## Kiểm thử
+
+```bash
+make test                   # test backend, gồm ETL
+make test-postgres-all      # test tích hợp trên PostgreSQL 16
+make lint-backend
+```
+
+## Hướng phát triển
+
+- Thêm fact theo trạng thái đơn để phân tích thời gian xử lý và lý do từ chối.
+- So sánh A/B các phiên bản thuật toán gợi ý trên `fact_rec_impression`.
+- Lập lịch ETL định kỳ và cảnh báo khi kiểm tra chất lượng thất bại.

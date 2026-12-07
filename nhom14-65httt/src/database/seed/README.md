@@ -66,7 +66,7 @@ Món mới của bộ local dùng ảnh minh họa AI theo nhóm cơm/bún/ăn v
 
 Để bổ sung ảnh vào món local đã tạo nhưng còn thiếu, chạy `python -m scripts.assign_menu_images` trong `src/backend/`. Lệnh sao lưu SQLite rồi chỉ cập nhật món mô phỏng thuộc namespace `local:hanoi:v1:` đang có image_url null/rỗng; giữ ảnh đã thêm và bản ghi ngoài bộ local. Chạy lại không tạo món/tài khoản hoặc ghi đè ảnh. Chưa tạo dữ liệu khẩu vị, đơn, review, sự kiện hay kết quả đánh giá AI; không sử dụng bộ này làm kết quả đánh giá thực tế.
 
-Đã bỏ ảnh thử lấy từ web, file ảnh/metadata và script thử tương ứng. 8 món bún chả local đã khôi phục ảnh AI. Seed tiếp tục dùng 8 nhóm ảnh AI ở trên; chủ quán có thể chọn file từ máy và tải lên Cloudinary qua biểu mẫu thêm/sửa món. Không tự tải lại toàn bộ ảnh seed lên Cloudinary. Cấu hình và thao tác xem [hướng dẫn cài đặt](../../../docs/HUONG_DAN_CAI_DAT.md#cấu-hình-ảnh-món-với-cloudinary).
+Đã bỏ ảnh thử lấy từ web, file ảnh/metadata và script thử tương ứng. 8 món bún chả local đã khôi phục ảnh AI. Seed tiếp tục dùng 8 nhóm ảnh AI ở trên; chủ quán có thể chọn file từ máy và tải lên Cloudinary qua biểu mẫu thêm/sửa món. Không tự tải lại toàn bộ ảnh seed lên Cloudinary. Cần đặt `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` trong `.env`.
 
 ### 4.1. Dữ liệu mẫu cho ETL và Power BI
 
