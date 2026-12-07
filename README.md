@@ -102,7 +102,7 @@ Sau đó tạo tài khoản `powerbi_reader` theo [powerbi/README.md](src/databa
 - Website: <http://localhost:5173> · Trang chất lượng dữ liệu: `/admin/data-quality`
 - API: <http://localhost:8000>, Swagger tại `/docs`
 
-Gõ `make help` để xem toàn bộ lệnh. Biến Cloudinary trong `.env` chỉ cần khi muốn tải ảnh món lên.
+Nếu trùng cổng với project khác, đổi `POSTGRES_PORT`, `BACKEND_PORT`, `FRONTEND_PORT` trong `.env`. Gõ `make help` để xem toàn bộ lệnh. Biến Cloudinary trong `.env` chỉ cần khi muốn tải ảnh món lên.
 
 ## Phần ứng dụng
 

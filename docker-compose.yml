@@ -31,7 +31,7 @@ services:
       DATA_DIR: /data
       DATABASE_URL: ""
     ports:
-      - "8000:8000"
+      - "${BACKEND_PORT:-8000}:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -56,7 +56,7 @@ services:
       - VITE_API_BASE_URL=/api/v1
       - API_PROXY_TARGET=http://backend:8000
     ports:
-      - "5173:5173"
+      - "${FRONTEND_PORT:-5173}:5173"
     depends_on:
       backend:
         condition: service_healthy
