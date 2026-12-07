@@ -7,7 +7,7 @@
 | [seed/](seed/README.md) | Dữ liệu quán, món, nguyên liệu và cách nạp |
 | [vifoodrec/](vifoodrec/README.md) | Ánh xạ bộ dữ liệu ViFoodRec sang món chuẩn |
 
-Migration nằm duy nhất tại `src/backend/alembic/versions/`: `001` tạo 15 bảng OLTP, `002` thêm ảnh món, `003`–`004` tạo các view BI. Chạy bằng `make migrate`.
+Migration nằm duy nhất tại `backend/alembic/versions/`: `001` tạo 15 bảng OLTP, `002` thêm ảnh món, `003`–`004` tạo các view BI. Chạy bằng `make migrate`.
 
 ## Dữ liệu giao dịch (OLTP)
 

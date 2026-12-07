@@ -45,7 +45,7 @@ Quy tắc được viết hai lần: bằng SQL trong view và bằng Python tro
 | `data_quality_checks.sql` | 13 quy tắc chất lượng, mỗi quy tắc trả số dòng vi phạm; mức `error` làm ETL thất bại, mức `warning` chỉ cảnh báo | `run_etl`, `GET /admin/data-quality` |
 | `kpi_queries.sql` | 8 KPI tổng hợp; tham số `:include_simulated` (mặc định 0) quyết định có tính dữ liệu mô phỏng hay không | `run_etl`, `GET /admin/data-quality`, đối chiếu với DAX |
 
-Định dạng khối: `-- name:`, `-- desc:`, `-- severity:` rồi đến một câu `SELECT`. Mã nguồn đọc file qua `DATA_DIR/bi` (cục bộ là `src/database/bi`, trong Docker là `/data/bi`), nên **thêm một quy tắc mới chỉ cần thêm một khối SQL**, không phải sửa Python. SQL chỉ dùng cú pháp chung, chạy được trên cả PostgreSQL và SQLite.
+Định dạng khối: `-- name:`, `-- desc:`, `-- severity:` rồi đến một câu `SELECT`. Mã nguồn đọc file qua `DATA_DIR/bi` (cục bộ là `database/bi`, trong Docker là `/data/bi`), nên **thêm một quy tắc mới chỉ cần thêm một khối SQL**, không phải sửa Python. SQL chỉ dùng cú pháp chung, chạy được trên cả PostgreSQL và SQLite.
 
 ## Chạy kiểm tra
 
@@ -53,7 +53,7 @@ Quy tắc được viết hai lần: bằng SQL trong view và bằng Python tro
 make seed-bi                      # (một lần) sinh dữ liệu mẫu, is_simulated = TRUE
 make etl                          # trong Docker, KPI loại dữ liệu mô phỏng
 make etl-all                      # KPI tính cả dữ liệu mô phỏng (--include-simulated)
-cd src/backend && python -m app.etl.run_etl   # cục bộ
+cd backend && python -m app.etl.run_etl   # cục bộ
 ```
 
 Lệnh in bảng đối soát, kết quả kiểm tra chất lượng và KPI, trả mã thoát 1 nếu có lỗi. Admin xem cùng kết quả trên giao diện tại `/admin/data-quality`.

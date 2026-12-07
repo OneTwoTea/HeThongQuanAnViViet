@@ -31,7 +31,7 @@ Lớp BI là các **SQL view** trên PostgreSQL, luôn đồng bộ với dữ l
 
 Ngày được cắt theo giờ Việt Nam (UTC+7). Một đơn được tính **nhờ gợi ý** khi có click vào cùng món, cùng phiên, trong 30 phút trước khi đặt và đơn không bị hủy/từ chối. Quy tắc này được viết cả bằng SQL lẫn Python và được so khớp từng dòng.
 
-Chi tiết: [src/database/bi/README.md](src/database/bi/README.md).
+Chi tiết: [database/bi/README.md](database/bi/README.md).
 
 ## KPI
 
@@ -46,35 +46,35 @@ Chi tiết: [src/database/bi/README.md](src/database/bi/README.md).
 | `average_order_value` | Giá trị đơn trung bình |
 | `average_rating` | Điểm đánh giá trung bình (1–5) |
 
-Truy vấn nằm trong [kpi_queries.sql](src/database/bi/kpi_queries.sql). Mỗi measure DAX trong Power BI ghi rõ KPI SQL tương ứng để đối chiếu số liệu.
+Truy vấn nằm trong [kpi_queries.sql](database/bi/kpi_queries.sql). Mỗi measure DAX trong Power BI ghi rõ KPI SQL tương ứng để đối chiếu số liệu.
 
 ## ETL và chất lượng dữ liệu
 
-`make etl` ([src/backend/app/etl/](src/backend/app/etl/)) chạy ba bước và trả mã thoát 1 nếu có lỗi:
+`make etl` ([backend/app/etl/](backend/app/etl/)) chạy ba bước và trả mã thoát 1 nếu có lỗi:
 
-1. **Đối soát** ([reconciliation.sql](src/database/bi/reconciliation.sql)): so số dòng, doanh thu, số đơn, số phiên giữa bảng nguồn và fact.
-2. **Kiểm tra chất lượng** ([data_quality_checks.sql](src/database/bi/data_quality_checks.sql)): 13 quy tắc, mức `error` làm ETL thất bại, mức `warning` chỉ cảnh báo.
+1. **Đối soát** ([reconciliation.sql](database/bi/reconciliation.sql)): so số dòng, doanh thu, số đơn, số phiên giữa bảng nguồn và fact.
+2. **Kiểm tra chất lượng** ([data_quality_checks.sql](database/bi/data_quality_checks.sql)): 13 quy tắc, mức `error` làm ETL thất bại, mức `warning` chỉ cảnh báo.
 3. **Tính KPI**: mặc định loại dữ liệu mô phỏng; `make etl-all` để tính cả dữ liệu mô phỏng.
 
 Thêm một quy tắc mới chỉ cần thêm một khối SQL, không phải sửa Python.
 
 ## Dashboard Power BI
 
-File [Vi_Viet_Dashboard.pbix](src/database/powerbi/Vi_Viet_Dashboard.pbix) kết nối PostgreSQL bằng tài khoản chỉ đọc, gồm 4 trang:
+File [Vi_Viet_Dashboard.pbix](database/powerbi/Vi_Viet_Dashboard.pbix) kết nối PostgreSQL bằng tài khoản chỉ đọc, gồm 4 trang:
 
 1. Tổng quan kinh doanh
 2. Hiệu quả gợi ý (AI)
 3. Món và vùng miền
 4. Chất lượng dữ liệu
 
-Hướng dẫn dựng và các measure: [powerbi/README.md](src/database/powerbi/README.md), [dashboard_guide.md](src/database/powerbi/dashboard_guide.md), [dax_measures.md](src/database/powerbi/dax_measures.md).
+Hướng dẫn dựng và các measure: [powerbi/README.md](database/powerbi/README.md), [dashboard_guide.md](database/powerbi/dashboard_guide.md), [dax_measures.md](database/powerbi/dax_measures.md).
 
 ## Nguồn dữ liệu
 
 - **Giao dịch và hành vi**: sinh ra từ website (đơn, đánh giá, gợi ý, sự kiện hiển thị/click).
 - **Dữ liệu mẫu BI** (`make seed-bi`): 30 khách, 300 phiên, 100 đơn, kèm gợi ý và đánh giá; mọi bản ghi có `is_simulated = TRUE`.
-- **Quán và thực đơn** ([seed/](src/database/seed/)): tên, địa chỉ quán lấy theo khảo sát quanh trường; tài khoản, tọa độ, giờ mở cửa là mô phỏng.
-- **Đặc trưng món ăn**: bộ dữ liệu ViFoodRec ([vifoodrec/](src/database/vifoodrec/)).
+- **Quán và thực đơn** ([seed/](database/seed/)): tên, địa chỉ quán lấy theo khảo sát quanh trường; tài khoản, tọa độ, giờ mở cửa là mô phỏng.
+- **Đặc trưng món ăn**: bộ dữ liệu ViFoodRec ([vifoodrec/](database/vifoodrec/)).
 
 Toàn bộ số liệu hiện có là dữ liệu mô phỏng, không phải số liệu kinh doanh thật.
 
@@ -97,7 +97,7 @@ make seed-bi                # sinh dữ liệu mẫu cho BI
 make etl-all                # đối soát, kiểm tra chất lượng, in KPI
 ```
 
-Sau đó tạo tài khoản `powerbi_reader` theo [powerbi/README.md](src/database/powerbi/README.md) và mở file `.pbix`.
+Sau đó tạo tài khoản `powerbi_reader` theo [powerbi/README.md](database/powerbi/README.md) và mở file `.pbix`.
 
 - Website: <http://localhost:5173> · Trang chất lượng dữ liệu: `/admin/data-quality`
 - API: <http://localhost:8000>, Swagger tại `/docs`
@@ -111,7 +111,7 @@ Website đóng vai trò nguồn phát sinh dữ liệu:
 - **Khách hàng**: khai báo khẩu vị, tìm món theo khoảng cách, nhận gợi ý kèm lý do, đặt đơn COD, đánh giá món.
 - **Chủ quán**: quản lý thực đơn, xử lý đơn, xem thống kê đơn, doanh thu, đánh giá.
 - **Quản trị viên**: duyệt quán, quản lý danh mục, người dùng, dashboard và chất lượng dữ liệu.
-- **Gợi ý AI** ([app/ai/](src/backend/app/ai/)): lọc ứng viên, chấm điểm theo nội dung bằng scikit-learn, đa dạng hóa, giải thích; cold-start theo độ phổ biến. `make benchmark` đo Precision@5 và độ trễ.
+- **Gợi ý AI** ([app/ai/](backend/app/ai/)): lọc ứng viên, chấm điểm theo nội dung bằng scikit-learn, đa dạng hóa, giải thích; cold-start theo độ phổ biến. `make benchmark` đo Precision@5 và độ trễ.
 
 | Thành phần | Công nghệ |
 | :--- | :--- |
@@ -125,17 +125,16 @@ Website đóng vai trò nguồn phát sinh dữ liệu:
 
 ```text
 .
-├── src/
-│   ├── database/
-│   │   ├── bi/              # SQL: KPI, đối soát, chất lượng dữ liệu
-│   │   ├── powerbi/         # Dashboard .pbix, DAX, hướng dẫn
-│   │   ├── seed/            # Dữ liệu quán, món, nguyên liệu
-│   │   └── vifoodrec/       # Ánh xạ bộ dữ liệu ViFoodRec
-│   ├── backend/
-│   │   ├── app/etl/         # ETL: đối soát, kiểm tra, KPI, quy thuộc
-│   │   ├── alembic/         # Migration, gồm view star schema (003–004)
-│   │   └── scripts/         # Seed, sinh dữ liệu mẫu BI, benchmark
-│   └── frontend/            # Giao diện web
+├── database/
+│   ├── bi/                  # SQL: KPI, đối soát, chất lượng dữ liệu
+│   ├── powerbi/             # Dashboard .pbix, DAX, hướng dẫn
+│   ├── seed/                # Dữ liệu quán, món, nguyên liệu
+│   └── vifoodrec/           # Ánh xạ bộ dữ liệu ViFoodRec
+├── backend/
+│   ├── app/etl/             # ETL: đối soát, kiểm tra, KPI, quy thuộc
+│   ├── alembic/             # Migration, gồm view star schema (003–004)
+│   └── scripts/             # Seed, sinh dữ liệu mẫu BI, benchmark
+├── frontend/                # Giao diện web
 ├── docker-compose.yml
 └── Makefile
 ```

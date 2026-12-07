@@ -33,9 +33,10 @@ SETTINGS_ENV_VARS = (
 
 
 def _make_local_config_path(base_dir: Path) -> tuple[Path, Path]:
-    """Tạo cấu trúc thư mục giả lập giống <repo>/src/backend/app/config.py."""
+    """Tạo cấu trúc thư mục giả lập giống <repo>/backend/app/config.py (kèm <repo>/database/)."""
     project_root = base_dir / "viviet"
-    config_path = project_root / "src" / "backend" / "app" / "config.py"
+    (project_root / "database").mkdir(parents=True, exist_ok=True)
+    config_path = project_root / "backend" / "app" / "config.py"
     config_path.parent.mkdir(parents=True, exist_ok=True)
     config_path.touch()
     return project_root, config_path
@@ -77,7 +78,7 @@ def test_shallow_docker_paths_do_not_raise_index_error(shallow_path):
     [
         ("other", "app", "config.py"),
         ("src", "api", "app", "config.py"),
-        ("code", "backend", "app", "config.py"),
+        ("code", "backend", "app", "config.py"),  # thiếu thư mục database/ cạnh backend/
         ("app", "app", "config.py"),
     ],
 )
@@ -214,7 +215,7 @@ def test_settings_with_env_file_none_uses_defaults_not_project_dotenv(clean_sett
 
 def test_resolve_default_data_dir_local_layout(tmp_path):
     project_root, config_path = _make_local_config_path(tmp_path)
-    assert _resolve_default_data_dir(config_path) == (project_root / "src" / "database").resolve()
+    assert _resolve_default_data_dir(config_path) == (project_root / "database").resolve()
 
 
 def test_resolve_default_data_dir_docker_layout():

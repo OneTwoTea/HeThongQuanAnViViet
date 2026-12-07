@@ -53,7 +53,7 @@ MAX_CREATE_ATTEMPTS = 3
 DOCKER_CLI_TIMEOUT_SECONDS = 5
 DOCKER_COMPOSE_SERVICE = "db"
 DOCKER_POSTGRES_PORT_KEY = "5432/tcp"
-COMPOSE_PROJECT_DIR = Path(__file__).resolve().parents[3]
+COMPOSE_PROJECT_DIR = Path(__file__).resolve().parents[2]
 COMPOSE_FILE_PATH = COMPOSE_PROJECT_DIR / "docker-compose.yml"
 _DOCKER_INSPECT_FORMAT = (
     "{{.State.Running}}\n"

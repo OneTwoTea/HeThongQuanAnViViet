@@ -9,10 +9,10 @@ from sqlalchemy import URL
 
 
 def _resolve_project_root(config_path: Path) -> Path | None:
-    """Trả về thư mục gốc nhóm khi chạy local (src/backend/app/config.py); None trong Docker."""
+    """Trả về thư mục gốc repository khi chạy local (backend/app/config.py); None trong Docker."""
     parents = config_path.resolve().parents
-    if len(parents) > 3 and parents[1].name == "backend" and parents[2].name == "src":
-        return parents[3]
+    if len(parents) > 2 and parents[1].name == "backend" and (parents[2] / "database").is_dir():
+        return parents[2]
     return None
 
 
@@ -26,10 +26,10 @@ def _resolve_env_file(config_path: Path) -> Path | None:
 
 
 def _resolve_default_data_dir(config_path: Path) -> Path:
-    """Đường dẫn DATA_DIR mặc định tương thích local (src/database) và Docker (/data)."""
+    """Đường dẫn DATA_DIR mặc định tương thích local (database/) và Docker (/data)."""
     project_root = _resolve_project_root(config_path)
     if project_root is not None:
-        return project_root / "src" / "database"
+        return project_root / "database"
     return Path("/data")
 
 

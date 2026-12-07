@@ -1,7 +1,7 @@
 # Dữ liệu Seed & Chuẩn hóa Danh mục Ẩm thực – Vị Việt
 
 > **Người phụ trách:** Nguyễn Mạnh Đức (2351106511) – Nhóm 14, 65HTTT  
-> **Thư mục:** `src/database/seed/`
+> **Thư mục:** `database/seed/`
 
 ---
 
@@ -42,7 +42,7 @@ Theo yêu cầu nghiêm ngặt trong đề cương và đạo đức học thu�
 
 ## 4. Cách nạp dữ liệu vào cơ sở dữ liệu
 
-Sau khi cấu hình DATABASE_URL đúng cơ sở dữ liệu phát triển và chạy migration, từ `src/backend/`:
+Sau khi cấu hình DATABASE_URL đúng cơ sở dữ liệu phát triển và chạy migration, từ `backend/`:
 ```bash
 python -m scripts.seed
 ```
@@ -62,16 +62,16 @@ python -m scripts.seed_hanoi --replace-legacy
 
 Lệnh tạo bản sao SQLite trước khi xóa. Xóa quán `[Demo]` cũ, các món, đơn thuộc quán đó (kể cả đơn do tài khoản khách thật tạo để thử), lịch sử/review/tracking liên quan và vendor namespace `demo.vendor...`; giữ admin và người dùng/quán ngoài bộ cũ. FK còn tham chiếu ngoài phạm vi sẽ chặn và rollback. ID mới cao hơn mức trước xóa để token/giỏ cũ không trỏ sang chủ quán hoặc món mới. Helper `seed_demo`/`demo_data` cũ chỉ giữ cho kiểm thử hồi quy, CLI không gọi lại.
 
-Món mới của bộ local dùng ảnh minh họa AI theo nhóm cơm/bún/ăn vặt/chả cá/lẩu/món Hàn/nước ép/bánh tráng, đóng gói tại `src/frontend/public/images/dishes/`. Metadata nguồn nằm trong `illustrations.json`; giao diện hiện nhãn **Ảnh minh họa · AI**, không nhận là ảnh thực tế từ quán. Các ảnh chỉ minh họa nhóm món, không xác nhận thành phần hay khẩu phần thực tế. Chủ quán vẫn có thể thay bằng URL HTTPS của mình.
+Món mới của bộ local dùng ảnh minh họa AI theo nhóm cơm/bún/ăn vặt/chả cá/lẩu/món Hàn/nước ép/bánh tráng, đóng gói tại `frontend/public/images/dishes/`. Metadata nguồn nằm trong `illustrations.json`; giao diện hiện nhãn **Ảnh minh họa · AI**, không nhận là ảnh thực tế từ quán. Các ảnh chỉ minh họa nhóm món, không xác nhận thành phần hay khẩu phần thực tế. Chủ quán vẫn có thể thay bằng URL HTTPS của mình.
 
-Để bổ sung ảnh vào món local đã tạo nhưng còn thiếu, chạy `python -m scripts.assign_menu_images` trong `src/backend/`. Lệnh sao lưu SQLite rồi chỉ cập nhật món mô phỏng thuộc namespace `local:hanoi:v1:` đang có image_url null/rỗng; giữ ảnh đã thêm và bản ghi ngoài bộ local. Chạy lại không tạo món/tài khoản hoặc ghi đè ảnh. Chưa tạo dữ liệu khẩu vị, đơn, review, sự kiện hay kết quả đánh giá AI; không sử dụng bộ này làm kết quả đánh giá thực tế.
+Để bổ sung ảnh vào món local đã tạo nhưng còn thiếu, chạy `python -m scripts.assign_menu_images` trong `backend/`. Lệnh sao lưu SQLite rồi chỉ cập nhật món mô phỏng thuộc namespace `local:hanoi:v1:` đang có image_url null/rỗng; giữ ảnh đã thêm và bản ghi ngoài bộ local. Chạy lại không tạo món/tài khoản hoặc ghi đè ảnh. Chưa tạo dữ liệu khẩu vị, đơn, review, sự kiện hay kết quả đánh giá AI; không sử dụng bộ này làm kết quả đánh giá thực tế.
 
 Đã bỏ ảnh thử lấy từ web, file ảnh/metadata và script thử tương ứng. 8 món bún chả local đã khôi phục ảnh AI. Seed tiếp tục dùng 8 nhóm ảnh AI ở trên; chủ quán có thể chọn file từ máy và tải lên Cloudinary qua biểu mẫu thêm/sửa món. Không tự tải lại toàn bộ ảnh seed lên Cloudinary. Cần đặt `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` trong `.env`.
 
 ### 4.1. Dữ liệu mẫu cho ETL và Power BI
 
 ```bash
-python -m scripts.seed_bi_sample            # trong src/backend; hoặc make seed-bi (Docker)
+python -m scripts.seed_bi_sample            # trong backend; hoặc make seed-bi (Docker)
 python -m scripts.seed_bi_sample --reset    # xóa bộ mẫu BI cũ rồi sinh lại
 ```
 

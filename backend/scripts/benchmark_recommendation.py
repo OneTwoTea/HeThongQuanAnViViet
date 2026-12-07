@@ -2,7 +2,7 @@
 benchmark_recommendation.py – Đánh giá offline Precision@5 và độ trễ p95
 cho thuật toán content_v1 so với BaselineRecommender trên dữ liệu seed.
 
-Chạy từ thư mục src/backend:
+Chạy từ thư mục backend:
     python scripts/benchmark_recommendation.py
 """
 

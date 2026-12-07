@@ -1,4 +1,4 @@
-"""Load named SQL blocks from src/database/bi/*.sql (DATA_DIR/bi in Docker).
+"""Load named SQL blocks from database/bi/*.sql (DATA_DIR/bi in Docker).
 
 Block format::
 

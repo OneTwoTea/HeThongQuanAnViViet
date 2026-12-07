@@ -22,8 +22,8 @@
 **/htmlcov
 
 # Generated reports
-src/backend/reports
-src/frontend/playwright-report
+backend/reports
+frontend/playwright-report
 
 # Frontend generated files
 **/node_modules

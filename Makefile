@@ -1,12 +1,10 @@
-.PHONY: help dev dev-db stop smoke-backend smoke-compose migrate migrate-new migrate-check migrate-status \
+.PHONY: help dev dev-db stop migrate migrate-new migrate-check migrate-status \
         seed seed-bi seed-bi-reset etl-all load-vifoodrec test test-infra test-readiness test-postgres \
         test-postgres-schema test-postgres-orders test-postgres-reviews test-postgres-preferences \
         test-postgres-tracking test-postgres-auth test-postgres-core test-postgres-all \
         etl benchmark lint-backend lint-frontend install-backend install-frontend build-frontend
 
 PYTHON ?= python
-BASH ?= bash
-IMAGE ?=
 
 POSTGRES_INFRA_TESTS := tests/test_postgresql_connection.py tests/test_postgresql_readiness.py
 POSTGRES_SCHEMA_TESTS := tests/test_postgresql_fixture.py tests/test_postgresql_migrations.py tests/test_postgresql_constraints.py
@@ -32,15 +30,9 @@ dev-db: ## Chỉ khởi động PostgreSQL
 stop: ## Dừng tất cả container
 	docker compose down
 
-smoke-backend: ## Chạy smoke test cho backend Docker image (IMAGE=tên_image)
-	$(BASH) scripts/smoke_backend_image.sh "$(IMAGE)"
-
-smoke-compose: ## Chạy smoke test tích hợp Docker Compose đang chạy
-	$(BASH) scripts/smoke_compose.sh
-
 # --- Backend (migration/seed dùng container; cài đặt/test dùng môi trường local) ---
 install-backend: ## Cài gói Python
-	cd src/backend && $(PYTHON) -m pip install -r requirements.txt -r requirements-dev.txt
+	cd backend && $(PYTHON) -m pip install -r requirements.txt -r requirements-dev.txt
 
 migrate: ## Chạy migration lên bản mới nhất
 	docker compose exec backend alembic upgrade head
@@ -55,7 +47,7 @@ migrate-status: ## Xem revision hiện tại của cơ sở dữ liệu
 	docker compose exec backend alembic current
 
 seed: ## Nạp dữ liệu mẫu
-	$(if $(wildcard src/backend/scripts/seed.py src/backend/scripts/seed/__init__.py),docker compose exec backend python -m scripts.seed,$(error Module scripts.seed chua ton tai trong src/backend/scripts/. Khong the chay seed))
+	$(if $(wildcard backend/scripts/seed.py backend/scripts/seed/__init__.py),docker compose exec backend python -m scripts.seed,$(error Module scripts.seed chua ton tai trong backend/scripts/. Khong the chay seed))
 
 seed-bi: ## Sinh dữ liệu mẫu BI (30 khách, 100 đơn, gợi ý, đánh giá; is_simulated = TRUE)
 	docker compose exec backend python -m scripts.seed_bi_sample
@@ -64,62 +56,62 @@ seed-bi-reset: ## Xóa bộ mẫu BI cũ rồi sinh lại
 	docker compose exec backend python -m scripts.seed_bi_sample --reset
 
 load-vifoodrec: ## Nhập dữ liệu ViFoodRec (input="đường_dẫn")
-	$(if $(strip $(input)),$(if $(wildcard src/backend/scripts/load_vifoodrec.py src/backend/scripts/load_vifoodrec/__init__.py),docker compose exec backend python -m scripts.load_vifoodrec '$(subst ','\'',$(strip $(input)))',$(error Module scripts.load_vifoodrec chua ton tai trong src/backend/scripts/. Khong the chay load-vifoodrec)),$(error Thieu tham so input. Cach dung: make load-vifoodrec input="path/to/vifoodrec"))
+	$(if $(strip $(input)),$(if $(wildcard backend/scripts/load_vifoodrec.py backend/scripts/load_vifoodrec/__init__.py),docker compose exec backend python -m scripts.load_vifoodrec '$(subst ','\'',$(strip $(input)))',$(error Module scripts.load_vifoodrec chua ton tai trong backend/scripts/. Khong the chay load-vifoodrec)),$(error Thieu tham so input. Cach dung: make load-vifoodrec input="path/to/vifoodrec"))
 
 test: ## Chạy toàn bộ test backend
-	cd src/backend && $(PYTHON) -m pytest tests/ -v
+	cd backend && $(PYTHON) -m pytest tests/ -v
 
 test-infra: ## Chạy kiểm thử hạ tầng backend (không cần PostgreSQL/Docker)
-	cd src/backend && $(PYTHON) -m pytest tests/test_config.py tests/test_health.py tests/test_readiness.py tests/test_database_timeout.py -q
+	cd backend && $(PYTHON) -m pytest tests/test_config.py tests/test_health.py tests/test_readiness.py tests/test_database_timeout.py -q
 
 test-readiness: ## Chạy kiểm thử database readiness (unit và API)
-	cd src/backend && $(PYTHON) -m pytest tests/test_readiness.py -q
+	cd backend && $(PYTHON) -m pytest tests/test_readiness.py -q
 
 test-postgres: ## Chạy kiểm thử tích hợp PostgreSQL hạ tầng (opt-in)
-	cd src/backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_INFRA_TESTS) -q
+	cd backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_INFRA_TESTS) -q
 
 test-postgres-schema: ## Chạy kiểm thử fixture, Alembic migration và constraints trên PostgreSQL 16 (opt-in)
-	cd src/backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_SCHEMA_TESTS) -q
+	cd backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_SCHEMA_TESTS) -q
 
 test-postgres-orders: ## Chạy kiểm thử Order idempotency và state transitions trên PostgreSQL 16 (opt-in)
-	cd src/backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_ORDER_TESTS) -q
+	cd backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_ORDER_TESTS) -q
 
 test-postgres-reviews: ## Chạy kiểm thử Reviews concurrency trên PostgreSQL 16 (opt-in)
-	cd src/backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_REVIEW_TESTS) -q
+	cd backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_REVIEW_TESTS) -q
 
 test-postgres-preferences: ## Chạy kiểm thử Preferences concurrency trên PostgreSQL 16 (opt-in)
-	cd src/backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_PREFERENCE_TESTS) -q
+	cd backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_PREFERENCE_TESTS) -q
 
 test-postgres-tracking: ## Chạy kiểm thử Tracking transaction và concurrency trên PostgreSQL 16 (opt-in)
-	cd src/backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_TRACKING_TESTS) -q
+	cd backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_TRACKING_TESTS) -q
 
 test-postgres-auth: ## Chạy kiểm thử đăng ký tài khoản đồng thời và rollback trên PostgreSQL 16 (opt-in)
-	cd src/backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_AUTH_TESTS) -q
+	cd backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_AUTH_TESTS) -q
 
 test-postgres-core: ## Chạy toàn bộ 8 bộ kiểm thử Backend Core trên PostgreSQL 16 (opt-in)
-	cd src/backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_CORE_TESTS) -q
+	cd backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_CORE_TESTS) -q
 
 test-postgres-all: ## Chạy toàn bộ 11 bộ kiểm thử PostgreSQL (hạ tầng + Backend Core + Auth, opt-in)
-	cd src/backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_ALL_TESTS) -q
+	cd backend && RUN_POSTGRES_TESTS=1 $(PYTHON) -m pytest $(POSTGRES_ALL_TESTS) -q
 
 etl: ## Chạy ETL
-	$(if $(wildcard src/backend/app/etl/run_etl.py src/backend/app/etl/run_etl/__init__.py),docker compose exec backend python -m app.etl.run_etl,$(error Module app.etl.run_etl chua ton tai trong src/backend/app/etl/. Khong the chay etl))
+	$(if $(wildcard backend/app/etl/run_etl.py backend/app/etl/run_etl/__init__.py),docker compose exec backend python -m app.etl.run_etl,$(error Module app.etl.run_etl chua ton tai trong backend/app/etl/. Khong the chay etl))
 
 etl-all: ## Chạy ETL, KPI tính cả dữ liệu mô phỏng
 	docker compose exec backend python -m app.etl.run_etl --include-simulated
 
 benchmark: ## Chạy benchmark Precision@5 và độ trễ gợi ý
-	cd src/backend && $(PYTHON) scripts/benchmark_recommendation.py
+	cd backend && $(PYTHON) scripts/benchmark_recommendation.py
 
 lint-backend: ## Kiểm tra lint backend
-	cd src/backend && $(PYTHON) -m ruff check . && $(PYTHON) -m ruff format --check .
+	cd backend && $(PYTHON) -m ruff check . && $(PYTHON) -m ruff format --check .
 
 # --- Frontend (chạy ngoài Docker) ---
 install-frontend: ## Cài gói npm
-	cd src/frontend && npm install
+	cd frontend && npm install
 
 lint-frontend: ## Kiểm tra lint frontend
-	cd src/frontend && npm run lint
+	cd frontend && npm run lint
 
 build-frontend: ## Build frontend production
-	cd src/frontend && npm run build
+	cd frontend && npm run build

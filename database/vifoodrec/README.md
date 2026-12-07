@@ -1,7 +1,7 @@
 # Quy trình trích xuất và chuẩn hóa dữ liệu từ ViFoodRec – Vị Việt
 
 > **Người phụ trách:** Nguyễn Mạnh Đức (2351106511) – Nhóm 14, 65HTTT  
-> **Thư mục:** `src/database/vifoodrec/`  
+> **Thư mục:** `database/vifoodrec/`  
 > **Dự án:** Vị Việt – Website đặt món trực tuyến tích hợp trí tuệ nhân tạo gợi ý ẩm thực Việt Nam  
 > **Học phần:** Hệ thống kinh doanh thông minh (TS. Đỗ Oanh Cường)
 
