@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DEFAULT_IMAGE="nhom14-65httt-backend:latest"
+DEFAULT_IMAGE="viviet-backend:latest"
 IMAGE="${1:-$DEFAULT_IMAGE}"
 CONTAINER_NAME="viviet-backend-smoke-$$"
 
@@ -22,7 +22,7 @@ fi
 
 if ! docker image inspect "${IMAGE}" >/dev/null 2>&1; then
   echo "[FAIL] Khong tim thay Docker image '${IMAGE}'." >&2
-  echo "       Hay chay 'docker compose build backend' tu thu muc nhom14-65httt/ truoc khi chay smoke test." >&2
+  echo "       Hay chay 'docker compose build backend' tu thu muc goc repository truoc khi chay smoke test." >&2
   exit 1
 fi
 

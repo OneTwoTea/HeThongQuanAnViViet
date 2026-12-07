@@ -67,3 +67,13 @@ Thumbs.db
 *.tar.gz
 *.rar
 *.7z
+
+# Project-specific
+.runtime/
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo
+src/backend/*.db
+src/backend/*.db-*
+src/backend/reports/
+src/frontend/playwright-report/

@@ -33,8 +33,8 @@ SETTINGS_ENV_VARS = (
 
 
 def _make_local_config_path(base_dir: Path) -> tuple[Path, Path]:
-    """Tạo cấu trúc thư mục giả lập giống nhom14-65httt/src/backend/app/config.py."""
-    project_root = base_dir / "nhom14-65httt"
+    """Tạo cấu trúc thư mục giả lập giống <repo>/src/backend/app/config.py."""
+    project_root = base_dir / "viviet"
     config_path = project_root / "src" / "backend" / "app" / "config.py"
     config_path.parent.mkdir(parents=True, exist_ok=True)
     config_path.touch()

@@ -310,7 +310,7 @@ def _install_fake_docker_cli(
         {"5432/tcp": [{"HostIp": "127.0.0.1", "HostPort": "5432"}]} if ports is None else ports
     )
     effective_networks = (
-        {"nhom14-65httt_default": {"IPAddress": container_ip, "GlobalIPv6Address": ""}}
+        {"viviet_default": {"IPAddress": container_ip, "GlobalIPv6Address": ""}}
         if extra_networks is None
         else extra_networks
     )

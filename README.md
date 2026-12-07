@@ -84,7 +84,7 @@ Yêu cầu: Docker, Python 3.11+, Node.js 20.19+ (hoặc 22.12+, 24+), Power BI 
 
 ```bash
 git clone https://github.com/OneTwoTea/HeThongQuanAnViViet.git
-cd HeThongQuanAnViViet/nhom14-65httt
+cd HeThongQuanAnViViet
 cp .env.example .env        # đặt POSTGRES_PASSWORD và SECRET_KEY
 make dev                    # PostgreSQL + backend + frontend
 ```

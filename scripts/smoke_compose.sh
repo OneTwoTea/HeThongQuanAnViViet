@@ -40,7 +40,7 @@ get_container_id() {
   local cid
   cid="$(docker compose ps -q "${service}" 2>/dev/null | tr -d '\r' | head -n 1 || true)"
   if [[ -z "${cid}" ]]; then
-    fail "Service '${service}': khong tim thay container dang chay. Hay chay 'docker compose up -d' tu thu muc nhom14-65httt/."
+    fail "Service '${service}': khong tim thay container dang chay. Hay chay 'docker compose up -d' tu thu muc goc repository."
   fi
   printf '%s' "${cid}"
 }
